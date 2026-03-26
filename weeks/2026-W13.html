@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 第13周 互联网营销平台周报</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #f2f2f2; font-family: 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif; display: flex; justify-content: center; padding: 24px; }
+.page { width: 780px; }
+.cover { background: linear-gradient(160deg, #FF2442 0%, #FF6B6B 50%, #FFAA5B 100%); border-radius: 20px 20px 0 0; padding: 38px 36px 32px; position: relative; overflow: hidden; }
+.cover::after { content: ''; position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; border-radius: 50%; background: rgba(255,255,255,0.08); }
+.cover-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.22); color: #fff; font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 20px; letter-spacing: 0.8px; margin-bottom: 14px; }
+.cover-title { font-size: 34px; font-weight: 900; color: #fff; line-height: 1.2; margin-bottom: 10px; }
+.cover-sub { font-size: 13px; color: rgba(255,255,255,0.82); line-height: 1.6; margin-bottom: 18px; }
+.cover-meta { display: flex; gap: 10px; flex-wrap: wrap; }
+.cover-tag { background: rgba(255,255,255,0.18); color: #fff; font-size: 11px; padding: 3px 10px; border-radius: 20px; }
+.back-link { display: inline-flex; align-items: center; gap: 6px; position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.2); color: #fff; font-size: 11px; padding: 5px 12px; border-radius: 20px; text-decoration: none; z-index: 1; }
+.back-link:hover { background: rgba(255,255,255,0.3); }
+.section { background: #fff; margin-top: 3px; padding: 24px 28px; }
+.section:last-of-type { border-radius: 0 0 20px 20px; }
+.platform-section { margin-bottom: 28px; }
+.platform-section:last-child { margin-bottom: 0; }
+.platform-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid #f5f5f5; }
+.ph-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.ph-dot-blue { background: #1565C0; }
+.ph-dot-orange { background: #FF6B00; }
+.ph-dot-teal { background: #007B65; }
+.ph-name { font-size: 17px; font-weight: 800; color: #111; }
+.ph-desc { font-size: 11px; color: #aaa; margin-left: auto; }
+.article-list { display: flex; flex-direction: column; gap: 8px; }
+.article-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 13px; border-radius: 10px; border: 1px solid #f2f2f2; background: #fafafa; }
+.article-item:hover { background: #f5f5f5; }
+.ai-num { font-size: 10px; font-weight: 700; color: #ccc; flex-shrink: 0; width: 16px; margin-top: 2px; text-align: right; }
+.ai-body { flex: 1; min-width: 0; }
+.ai-title { font-size: 13px; font-weight: 600; color: #222; line-height: 1.5; text-decoration: none; display: block; margin-bottom: 4px; }
+.ai-title:hover { color: #FF2442; }
+.ai-meta { display: flex; gap: 8px; align-items: center; }
+.ai-tag { font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
+.at-blue { background: #EBF1FF; color: #1565C0; }
+.at-orange { background: #FFF1E6; color: #E65100; }
+.at-teal { background: #E8FAF4; color: #007B65; }
+.ai-arrow { font-size: 12px; color: #ddd; flex-shrink: 0; align-self: center; }
+.empty-platform { font-size: 12px; color: #ccc; padding: 16px 0; text-align: center; }
+.trends-section { background: #1a1a2e; margin-top: 3px; padding: 24px 28px; border-radius: 0 0 20px 20px; }
+.trends-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 16px; }
+.trend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.trend-card { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 14px 15px; display: flex; gap: 12px; align-items: flex-start; }
+.tc-icon { font-size: 22px; flex-shrink: 0; }
+.tc-title { font-size: 12px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.tc-sub { font-size: 10.5px; color: rgba(255,255,255,0.5); line-height: 1.5; }
+.footer-note { text-align: center; padding: 14px 0 2px; font-size: 10px; color: rgba(255,255,255,0.25); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="cover">
+    <a class="back-link" href="../index.html">← 返回目录</a>
+    <div class="cover-badge">📡 互联网营销平台动态</div>
+    <div class="cover-title">本周营销平台<br>重点动态汇总</div>
+    <div class="cover-sub">覆盖巨量引擎、阿里妈妈、腾讯广告三大平台<br>共收录 16 篇文章，全部含原文链接</div>
+    <div class="cover-meta">
+      <span class="cover-tag">📅 2026.03.23 – 2026.03.29</span>
+      <span class="cover-tag">🤖 AI 自动抓取整理</span>
+      <span class="cover-tag">📄 2026 第13周</span>
+    </div>
+  </div>
+
+  <div class="section">
+    
+    <div class="platform-section">
+      <div class="platform-header">
+        <div class="ph-dot ph-dot-blue"></div>
+        <div class="ph-name">巨量引擎营销观察</div>
+        <div class="ph-desc">抖音集团旗下综合数字化营销服务平台</div>
+      </div>
+      <div class="article-list">
+          <div class="article-item">
+            <div class="ai-num">01</div>
+            <div class="ai-body">
+              <a class="ai-title" href="https://mp.weixin.qq.com/s/52qi5JevnlEQXDAWrbgWDw" target="_blank">AI重构增长，内容定义价值！巨量引擎生态业务MCN私享会收官</a>
+              <div class="ai-meta">
+                <span class="ai-tag at-blue">3月25日</span>
+              </div>
+            </div>
+            <div class="ai-arrow">→</div>
+          </div>
+          <div class="article-item">
+            <div class="ai-num">02</div>
+            <div class="ai-body">
+              <a class="ai-title" href="https://mp.weixin.qq.com/s/bhCDp--pear5xP4yRjfUGg" target="_blank">重磅揭晓！2025年度巨量千川三星级服务商认证名单</a>
+              <div class="ai-meta">
+                <span class="ai-tag at-blue">3月25日</span>
+              </div>
+            </div>
+            <div class="ai-arrow">→</div>
+          </div>
+          <div class="article-item">
+            <div class="ai-num">03</div>
+            <div class="ai-body">
+              <a class="ai-title" href="https://mp.weixin.qq.com/s/2JlL3PGxlkP8ybUieQo1jw" target="_blank">即兴的春天，确定的生意——2026春日营销IP重磅发布</a>
+              <div class="ai-meta">
+                <span class="ai-tag at-blue">3月25日</span>
+              </div>
+            </div>
+            <div class="ai-arrow">→</div>
+          </div>
+          <div class="article-item">
+            <div class="ai-num">04</div>
+            <div class="ai-body">
+              <a class="ai-title" href="https://mp.weixin.qq.com/s/T3bgA5i5mnzxp1yz1jek7Q" target="_blank">看见「生动的她」：巨量引擎用真实叙事，解锁女性成长新表达</a>
+              <div class="ai-meta">
+                <span class="ai-tag at-blue">3月24日</span>
+              </div>
+            </div>
+            <div class="ai-arrow">→</div>
+          </div>
+          <div class="article-item">
+            <div class="ai-num">05</div>
+            <div class="ai-body">
+              <a class="ai-title" href="https://mp.weixin.qq.com/s/m9-zuWKYp1H2ZF7ShISRuA" target="_blank">海龟爸爸×畊练五公里亲子挑战赛收官｜从屏幕跟练到沙滩奔赴，巨量引擎让美好生活可感可及</a>
+              <div class="ai-meta">
+                <span class="ai-tag at-blue">3月24日</span>
+              </div>
+            </div>
+            <div class="ai-arrow">→</div>
+          </div>
+      </div>
+    </div>
+    <div style="height:1px;background:#f0f0f0;margin:8px 0 28px;"></div>
+    <div class="platform-section">
+      <div class="platform-header">
+        <div class="ph-dot ph-dot-orange"></div>
+        <div class="ph-name">阿里妈妈数字营销</div>
+        <div class="ph-desc">阿里巴巴集团旗下商业数字营销平台</div>
+      </div>
+      <div class="article-list">
+          <div class="article-item">
+            <div class="ai-num">06</div>
+            <div class="ai-body">
+              <a class="ai-title" href="https://mp.weixin.qq.com/s/mU1WqFDbPKWueyPTmmqSwg" target="_blank">三大赛道、四大认证！阿里妈妈发布2026「营销伙伴」认证发布，携手顶尖伙伴共建增长新生态</a>
+              <div class="ai-meta">
+                <span class="ai-tag at-orange">3月25日</span>
+              </div>
+            </div>
+            <div class="ai-arrow">→</div>
+          </div>
+          <div class="article-item">
+            <div class="ai-num">07</div>
+            <div class="ai-body">
+              <a class="ai-title" href="https://mp.weixin.qq.com/s/FtOdg6fxtUtLWUvRGFQemg" target="_blank">阿里妈妈Uni Desk焕新，五大能力升级助力春日确定性增长丨产品so hot</a>
+              <div class="ai-meta">
+                <span class="ai-tag at-orange">3月24日</span>
+              </div>
+            </div>
+            <div class="ai-arrow">→</div>
+          </div>
+      </div>
+    </div>
+    <div style="height:1px;background:#f0f0f0;margin:8px 0 28px;"></div>
+    <div class="platform-section">
+      <div class="platform-header">
+        <div class="ph-dot ph-dot-teal"></div>
+        <div class="ph-name">腾讯广告</div>
+        <div class="ph-desc">微信生态数字化全域经营伙伴</div>
+      </div>
+      <div class="article-list">
+          <div class="article-item">
+            <div class="ai-num">08</div>
+            <div class="ai-body">
+              <a class="ai-title" href="https://mp.weixin.qq.com/s/NTHEy4Onn2PDcNmtwNWCQg" target="_blank">AI 内容驱动增长！蛮多多漫剧投放亮眼，共启腾讯广告漫剧营销新征程</a>
+              <div class="ai-meta">
+                <span class="ai-tag at-teal">3月25日</span>
+              </div>
+            </div>
+            <div class="ai-arrow">→</div>
+          </div>
+          <div class="article-item">
+            <div class="ai-num">09</div>
+            <div class="ai-body">
+              <a class="ai-title" href="https://mp.weixin.qq.com/s/o1LFCXYZov0y9UZMXLWqug" target="_blank">行业案例集锦 | 视频号互选平台2月商单好内容推荐</a>
+              <div class="ai-meta">
+                <span class="ai-tag at-teal">3月25日</span>
+              </div>
+            </div>
+            <div class="ai-arrow">→</div>
+          </div>
+          <div class="article-item">
+            <div class="ai-num">10</div>
+            <div class="ai-body">
+              <a class="ai-title" href="https://mp.weixin.qq.com/s/2M20xBtrczNUmYfFlWlVbQ" target="_blank">腾讯广告���直播好房节”第三季首期榜单揭晓：房产直播赛道激战正酣</a>
+              <div class="ai-meta">
+                <span class="ai-tag at-teal">3月25日</span>
+              </div>
+            </div>
+            <div class="ai-arrow">→</div>
+          </div>
+          <div class="article-item">
+            <div class="ai-num">11</div>
+            <div class="ai-body">
+              <a class="ai-title" href="https://mp.weixin.qq.com/s/OQ1mN6M2UIMJBkOkO8h0Xg" target="_blank">春日焕新正当时！腾讯UDS助力全品类「呵护型」品牌增长</a>
+              <div class="ai-meta">
+                <span class="ai-tag at-teal">3月25日</span>
+              </div>
+            </div>
+            <div class="ai-arrow">→</div>
+          </div>
+          <div class="article-item">
+            <div class="ai-num">12</div>
+            <div class="ai-body">
+              <a class="ai-title" href="https://mp.weixin.qq.com/s/s1H-EQYJQonwhPDm3pkMyA" target="_blank">2026年AI图书，正在爆发！</a>
+              <div class="ai-meta">
+                <span class="ai-tag at-teal">3月25日</span>
+              </div>
+            </div>
+            <div class="ai-arrow">→</div>
+          </div>
+          <div class="article-item">
+            <div class="ai-num">13</div>
+            <div class="ai-body">
+              <a class="ai-title" href="https://mp.weixin.qq.com/s/ml8Ka8eWmAprJKeWnx6Ybg" target="_blank">从话题到生意：国民餐桌上的流量密码，助品牌拿下CNY营销C位</a>
+              <div class="ai-meta">
+                <span class="ai-tag at-teal">3月25日</span>
+              </div>
+            </div>
+            <div class="ai-arrow">→</div>
+          </div>
+          <div class="article-item">
+            <div class="ai-num">14</div>
+            <div class="ai-body">
+              <a class="ai-title" href="https://mp.weixin.qq.com/s/-Uv3TAVnOUyMGU7EVNFQOw" target="_blank">【2026年03月 第1期】审核规则更新</a>
+              <div class="ai-meta">
+                <span class="ai-tag at-teal">3月24日</span>
+              </div>
+            </div>
+            <div class="ai-arrow">→</div>
+          </div>
+          <div class="article-item">
+            <div class="ai-num">15</div>
+            <div class="ai-body">
+              <a class="ai-title" href="https://mp.weixin.qq.com/s/y3-IIvUSrp4Rey87XqFCdw" target="_blank">公众号创作者变现能力三大升级</a>
+              <div class="ai-meta">
+                <span class="ai-tag at-teal">3月24日</span>
+              </div>
+            </div>
+            <div class="ai-arrow">→</div>
+          </div>
+          <div class="article-item">
+            <div class="ai-num">16</div>
+            <div class="ai-body">
+              <a class="ai-title" href="https://mp.weixin.qq.com/s/ZSCPnVUHqfbJBUto7SHxaA" target="_blank">知识类赛道的创作者，是时候认真做视频号了</a>
+              <div class="ai-meta">
+                <span class="ai-tag at-teal">3月24日</span>
+              </div>
+            </div>
+            <div class="ai-arrow">→</div>
+          </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="trends-section">
+    <div class="trends-title">🔑 本周关键趋势总结</div>
+    <div class="trend-grid">
+      <div class="trend-card">
+        <div class="tc-icon">🤖</div>
+        <div><div class="tc-title">AI重构营销全链路</div><div class="tc-sub">多平台加速 AI 能力落地，从创意到投放全面智能化</div></div>
+      </div>
+      <div class="trend-card">
+        <div class="tc-icon">🎬</div>
+        <div><div class="tc-title">内容价值化提速</div><div class="tc-sub">短剧、视频号、公众号内容商业化路径持续完善</div></div>
+      </div>
+      <div class="trend-card">
+        <div class="tc-icon">🌸</div>
+        <div><div class="tc-title">节点营销集中爆发</div><div class="tc-sub">各平台围绕春日节点推出专项 IP 与行业指南</div></div>
+      </div>
+      <div class="trend-card">
+        <div class="tc-icon">🏅</div>
+        <div><div class="tc-title">生态伙伴认证常态化</div><div class="tc-sub">平台通过认证体系强化服务商与代理商生态建设</div></div>
+      </div>
+    </div>
+    <div class="footer-note">由 OpenClaw AI 自动生成 · 2026.03.23 – 2026.03.29 · 2026 第13周</div>
+  </div>
+</div>
+</body>
+</html>
