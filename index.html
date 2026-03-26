@@ -6,117 +6,82 @@
 <title>互联网营销平台周报</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body {
-  font-family: 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
-  background: #f2f2f2; min-height: 100vh;
-}
-
-/* 顶栏 */
-.topbar {
-  background: linear-gradient(135deg, #FF2442 0%, #FF6B6B 60%, #FFAA5B 100%);
-  padding: 28px 40px 24px;
-}
+body { font-family: 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif; background: #f2f2f2; min-height: 100vh; }
+.topbar { background: linear-gradient(135deg, #FF2442 0%, #FF6B6B 60%, #FFAA5B 100%); padding: 28px 40px 24px; }
 .topbar-title { font-size: 26px; font-weight: 900; color: #fff; margin-bottom: 6px; }
 .topbar-sub { font-size: 13px; color: rgba(255,255,255,0.82); }
-
-/* 主体 */
 .container { max-width: 860px; margin: 0 auto; padding: 32px 20px; }
-
-.section-title {
-  font-size: 13px; font-weight: 700; color: #888;
-  letter-spacing: 1px; margin-bottom: 16px;
-  display: flex; align-items: center; gap: 8px;
-}
+.section-title { font-size: 13px; font-weight: 700; color: #888; letter-spacing: 1px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
 .section-title::after { content: ''; flex: 1; height: 1px; background: #e8e8e8; }
-
-/* 周报卡片列表 */
 .week-list { display: flex; flex-direction: column; gap: 12px; }
-
-.week-card {
-  background: #fff; border-radius: 14px;
-  padding: 18px 22px;
-  display: flex; align-items: center; gap: 16px;
-  text-decoration: none;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.05);
-  transition: box-shadow 0.2s, transform 0.15s;
-  border: 1.5px solid transparent;
-}
-.week-card:hover {
-  box-shadow: 0 6px 24px rgba(255,36,66,0.12);
-  border-color: #FFD0D5;
-  transform: translateY(-1px);
-}
+.week-card { background: #fff; border-radius: 14px; padding: 18px 22px; display: flex; align-items: center; gap: 16px; text-decoration: none; box-shadow: 0 2px 12px rgba(0,0,0,0.05); transition: box-shadow 0.2s, transform 0.15s; border: 1.5px solid transparent; }
+.week-card:hover { box-shadow: 0 6px 24px rgba(255,36,66,0.12); border-color: #FFD0D5; transform: translateY(-1px); }
 .week-card.latest { border-color: #FF2442; }
-
-.wc-badge {
-  background: linear-gradient(135deg, #FF2442, #FF8C69);
-  color: #fff; font-size: 11px; font-weight: 700;
-  padding: 3px 9px; border-radius: 20px; white-space: nowrap;
-}
+.wc-badge { background: linear-gradient(135deg, #FF2442, #FF8C69); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
 .wc-badge.gray { background: #eee; color: #999; }
-
 .wc-body { flex: 1; min-width: 0; }
 .wc-week { font-size: 16px; font-weight: 700; color: #1a1a1a; margin-bottom: 3px; }
 .wc-range { font-size: 12px; color: #aaa; }
 .wc-tags { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
-.wc-tag {
-  font-size: 10px; padding: 2px 7px; border-radius: 4px;
-  background: #f5f5f5; color: #888;
-}
-
+.wc-tag { font-size: 10px; padding: 2px 7px; border-radius: 4px; background: #f5f5f5; color: #888; }
 .wc-arrow { font-size: 18px; color: #ddd; flex-shrink: 0; }
 .week-card:hover .wc-arrow { color: #FF2442; }
-
-/* 空状态 */
-.empty { text-align: center; padding: 60px 20px; color: #ccc; font-size: 14px; }
-
 .footer { text-align: center; padding: 30px 0 10px; font-size: 11px; color: #ccc; }
 </style>
 </head>
 <body>
-
 <div class="topbar">
   <div class="topbar-title">📡 互联网营销平台周报</div>
   <div class="topbar-sub">巨量引擎 · 阿里妈妈 · 腾讯广告｜AI 自动抓取，每周一更新</div>
 </div>
-
 <div class="container">
   <div class="section-title">📅 历史周报</div>
   <div class="week-list">
+
     <a class="week-card latest" href="weeks/2026-W13.html">
       <div class="wc-badge">最新</div>
       <div class="wc-body">
         <div class="wc-week">2026 第13周</div>
-        <div class="wc-range">2026.03.23 – 2026.03.29</div>
+        <div class="wc-range">2026.03.23 – 2026.03.29 · 共 20 篇</div>
         <div class="wc-tags">
-          <span class="wc-tag">AI重构增长，内容定义价值！...</span>
-          <span class="wc-tag">重磅揭晓！2025年度巨量千...</span>
-          <span class="wc-tag">三大赛道、四大认证！阿里妈妈...</span>
-          <span class="wc-tag">阿里妈妈Uni Desk焕新...</span>
+          <span class="wc-tag">AI重构增长，内容定义价…</span>
+          <span class="wc-tag">重磅揭晓！2025年度巨…</span>
+          <span class="wc-tag">三大赛道、四大认证！阿里…</span>
+          <span class="wc-tag">阿里妈妈Uni Desk…</span>
         </div>
       </div>
       <div class="wc-arrow">›</div>
     </a>
 
-    <a class="week-card" href="weeks/2026-W13.html">
+    <a class="week-card" href="weeks/2026-W12.html">
       <div class="wc-badge gray">已归档</div>
       <div class="wc-body">
-        <div class="wc-week">2026 第13周</div>
-        <div class="wc-range">2026.03.20 – 03.26</div>
+        <div class="wc-week">2026 第12周</div>
+        <div class="wc-range">2026.03.16 – 2026.03.22 · 共 7 篇</div>
         <div class="wc-tags">
-          <span class="wc-tag">🤖 AI万相发布</span>
-          <span class="wc-tag">🎬 短剧品宣元年</span>
-          <span class="wc-tag">🌸 春日营销IP</span>
-          <span class="wc-tag">🏅 千川认证揭晓</span>
+          <span class="wc-tag">「春日营销IP」春日即兴…</span>
+          <span class="wc-tag">2026短剧迎“品宣元年…</span>
+          <span class="wc-tag">AI时代品牌力如何衡量？…</span>
+          <span class="wc-tag">刘润对谈阿里妈妈树羊：电…</span>
         </div>
       </div>
       <div class="wc-arrow">›</div>
     </a>
 
+    <a class="week-card" href="weeks/2026-W11.html">
+      <div class="wc-badge gray">已归档</div>
+      <div class="wc-body">
+        <div class="wc-week">2026 第11周</div>
+        <div class="wc-range">2026.03.09 – 2026.03.15 · 共 3 篇</div>
+        <div class="wc-tags">
+          <span class="wc-tag">春上新经营必看：阿里妈妈…</span>
+          <span class="wc-tag">一周产品上新丨淘积木3D…</span>
+        </div>
+      </div>
+      <div class="wc-arrow">›</div>
+    </a>
   </div>
-
   <div class="footer">由 OpenClaw AI 自动生成 · 每周一更新</div>
 </div>
-
 </body>
 </html>
