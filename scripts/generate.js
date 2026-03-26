@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 互联网营销平台周报生成器
- * 每周一自动运行：拉 RSS → 筛选本周文章 → 生成 HTML → 推送 GitHub
+ * 互联网营销平台周报生成器 v2
+ * 每周一自动运行：拉 RSS → 分类 → Key Highlights → 生成 HTML → 推送 GitHub
  */
 
 const https = require('https');
@@ -44,9 +44,62 @@ const FEEDS = [
   },
 ];
 
+// ── 文章分类规则 ──────────────────────────────────
+const CATEGORIES = [
+  {
+    id: 'product',
+    label: '产品&IP上新',
+    icon: '🚀',
+    color: '#6C3AE0',
+    bg: '#F3EEFF',
+    keywords: ['发布', '上线', '推出', '升级', '焕新', '新功能', '新版本', 'IP', '春日', '节点', '大赛', '峰会', '大会', '发布会', '活动', '赛事'],
+  },
+  {
+    id: 'guide',
+    label: '行业营销指南',
+    icon: '📖',
+    color: '#0070C0',
+    bg: '#EBF5FF',
+    keywords: ['指南', '攻略', '方法论', '策略', '如何', '怎么', '洞察', '趋势', '分析', '报告', '白皮书', '研究'],
+  },
+  {
+    id: 'case',
+    label: '客户案例',
+    icon: '🏆',
+    color: '#C47A00',
+    bg: '#FFF8E6',
+    keywords: ['案例', '实战', '如何做', '品牌', '×', 'x', '联名', '合作', '拆解', '复盘', '增长', 'GMV', '爆款'],
+  },
+  {
+    id: 'ecosystem',
+    label: '渠道&生态',
+    icon: '🤝',
+    color: '#007B65',
+    bg: '#E8FAF4',
+    keywords: ['认证', '服务商', '代理', '生态', '伙伴', '合作', '渠道', 'MCN', '星级', '资质', '合规', '私享会', '峰会'],
+  },
+  {
+    id: 'incentive',
+    label: '激励&政策',
+    icon: '🎁',
+    color: '#C0392B',
+    bg: '#FDECEA',
+    keywords: ['激励', '补贴', '奖励', '政策', '福利', '扶持', '返点', '流量包', '红包', '权益', '专项'],
+  },
+];
+
+function classifyArticle(title) {
+  for (const cat of CATEGORIES) {
+    if (cat.keywords.some(kw => title.includes(kw))) {
+      return cat;
+    }
+  }
+  // 默认归到行业营销指南
+  return CATEGORIES[1];
+}
+
 // ── 时间工具 ──────────────────────────────────────
 function getWeekRange(date = new Date()) {
-  // 周一到周日
   const d = new Date(date);
   const day = d.getDay() || 7;
   d.setDate(d.getDate() - day + 1);
@@ -77,11 +130,11 @@ function fmtDate(dateStr) {
 function fetchUrl(url) {
   return new Promise((resolve, reject) => {
     const mod = url.startsWith('https') ? https : http;
-    mod.get(url, (res) => {
+    mod.get(url, { timeout: 15000 }, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
       res.on('end', () => resolve(data));
-    }).on('error', reject);
+    }).on('error', reject).on('timeout', () => reject(new Error('timeout')));
   });
 }
 
@@ -92,7 +145,7 @@ function parseAtom(xml) {
   let m;
   while ((m = entryRegex.exec(xml)) !== null) {
     const block = m[1];
-    const title = (block.match(/<title[^>]*><!\[CDATA\[(.*?)\]\]><\/title>/) || 
+    const title = (block.match(/<title[^>]*><!\[CDATA\[(.*?)\]\]><\/title>/) ||
                    block.match(/<title[^>]*>(.*?)<\/title>/))?.[1] || '';
     const link  = block.match(/href="(https?:\/\/[^"]+)"/)?.[1] || '';
     const updated = block.match(/<updated>(.*?)<\/updated>/)?.[1] || '';
@@ -101,64 +154,73 @@ function parseAtom(xml) {
   return entries;
 }
 
-// ── 过滤本周文章 ──────────────────────────────────
 function filterThisWeek(entries, mon, sun) {
   return entries.filter(e => {
     const d = new Date(e.updated);
-    return d >= mon && d <= sun;
+    return d >= mon && d <= new Date(sun.getTime() + 86400000);
   });
 }
 
-// ── HTML 模板 ──────────────────────────────────────
-function buildArticleItem(num, entry, tagClass) {
-  return `
-          <div class="article-item">
-            <div class="ai-num">${String(num).padStart(2,'0')}</div>
-            <div class="ai-body">
-              <a class="ai-title" href="${entry.link}" target="_blank">${entry.title}</a>
-              <div class="ai-meta">
-                <span class="ai-tag ${tagClass}">${fmtDate(entry.updated)}</span>
-              </div>
-            </div>
-            <div class="ai-arrow">→</div>
-          </div>`;
-}
+// ── HTML 构建 ──────────────────────────────────────
+function buildPage({ weekLabel, dateRange, platforms, totalCount, allArticles }) {
 
-function buildPlatformSection(feed, entries, startNum) {
-  if (entries.length === 0) {
-    return `
-    <div class="platform-section">
-      <div class="platform-header">
-        <div class="ph-dot ${feed.dotClass}"></div>
-        <div class="ph-name">${feed.name}</div>
-        <div class="ph-desc">${feed.desc}</div>
-      </div>
-      <div class="empty-platform">本周暂无新文章</div>
-    </div>`;
+  // Key Highlights：每个平台最新1篇，最多3篇
+  const highlights = platforms
+    .filter(p => p.entries.length > 0)
+    .map(p => ({ entry: p.entries[0], feed: p.feed }))
+    .slice(0, 3);
+
+  // 按分类汇总所有文章
+  const catMap = {};
+  for (const cat of CATEGORIES) catMap[cat.id] = { cat, articles: [] };
+  for (const { entry, feed } of allArticles) {
+    const cat = classifyArticle(entry.title);
+    catMap[cat.id].articles.push({ entry, feed });
   }
+  const activeCats = CATEGORIES.filter(c => catMap[c.id].articles.length > 0);
 
-  let items = '';
-  entries.forEach((e, i) => {
-    items += buildArticleItem(startNum + i, e, feed.tagClass);
-  });
+  // ── Key Highlights HTML
+  const highlightsHtml = highlights.map(({ entry, feed }) => `
+        <a class="hl-card" href="${entry.link}" target="_blank">
+          <div class="hl-platform" style="color:${feed.color}">${feed.name}</div>
+          <div class="hl-title">${entry.title}</div>
+          <div class="hl-meta">${fmtDate(entry.updated)} · 点击阅读原文 →</div>
+        </a>`).join('');
 
-  return `
-    <div class="platform-section">
-      <div class="platform-header">
-        <div class="ph-dot ${feed.dotClass}"></div>
-        <div class="ph-name">${feed.name}</div>
-        <div class="ph-desc">${feed.desc}</div>
-      </div>
-      <div class="article-list">${items}
-      </div>
-    </div>`;
-}
+  // ── 分类区块 HTML
+  const catSectionsHtml = activeCats.map(cat => {
+    const items = catMap[cat.id].articles.map(({ entry, feed }, i) => `
+            <a class="art-item" href="${entry.link}" target="_blank">
+              <div class="art-num" style="color:${cat.color}">${String(i+1).padStart(2,'0')}</div>
+              <div class="art-body">
+                <div class="art-title">${entry.title}</div>
+                <div class="art-meta">
+                  <span class="art-platform" style="color:${feed.color};background:${feed.color}18">${feed.name}</span>
+                  <span class="art-date">${fmtDate(entry.updated)}</span>
+                </div>
+              </div>
+              <div class="art-arrow">→</div>
+            </a>`).join('');
 
-function buildPage({ weekLabel, dateRange, platforms, totalCount }) {
-  const sectionsHtml = platforms.map((p, i) => {
-    const startNum = platforms.slice(0, i).reduce((s, pp) => s + pp.entries.length, 1);
-    return buildPlatformSection(p.feed, p.entries, startNum);
-  }).join('\n    <div style="height:1px;background:#f0f0f0;margin:8px 0 28px;"></div>');
+    return `
+      <div class="cat-section">
+        <div class="cat-header" style="border-left-color:${cat.color}">
+          <span class="cat-icon">${cat.icon}</span>
+          <span class="cat-label" style="color:${cat.color}">${cat.label}</span>
+          <span class="cat-count">${catMap[cat.id].articles.length} 篇</span>
+        </div>
+        <div class="art-list">${items}
+        </div>
+      </div>`;
+  }).join('\n');
+
+  // ── 平台汇总
+  const platformSummaryHtml = platforms.map(p => `
+        <div class="ps-item">
+          <div class="ps-dot" style="background:${p.feed.color}"></div>
+          <div class="ps-name">${p.feed.name}</div>
+          <div class="ps-count">${p.entries.length} 篇</div>
+        </div>`).join('');
 
   return `<!DOCTYPE html>
 <html>
@@ -168,59 +230,77 @@ function buildPage({ weekLabel, dateRange, platforms, totalCount }) {
 <title>${weekLabel} 互联网营销平台周报</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { background: #f2f2f2; font-family: 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif; display: flex; justify-content: center; padding: 24px; }
-.page { width: 780px; }
-.cover { background: linear-gradient(160deg, #FF2442 0%, #FF6B6B 50%, #FFAA5B 100%); border-radius: 20px 20px 0 0; padding: 38px 36px 32px; position: relative; overflow: hidden; }
-.cover::after { content: ''; position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; border-radius: 50%; background: rgba(255,255,255,0.08); }
+body { background: #f0f0f0; font-family: 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif; display: flex; justify-content: center; padding: 24px 16px; }
+.page { width: 800px; }
+
+/* ── 封面 */
+.cover { background: linear-gradient(150deg, #FF2442 0%, #FF6B35 60%, #FFAA5B 100%); border-radius: 20px 20px 0 0; padding: 40px 36px 32px; position: relative; overflow: hidden; }
+.cover::before { content: ''; position: absolute; right: -60px; top: -60px; width: 280px; height: 280px; border-radius: 50%; background: rgba(255,255,255,0.07); }
+.cover::after { content: ''; position: absolute; right: 60px; bottom: -40px; width: 160px; height: 160px; border-radius: 50%; background: rgba(255,255,255,0.05); }
+.back-link { position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.2); color: #fff; font-size: 11px; padding: 5px 13px; border-radius: 20px; text-decoration: none; z-index: 1; }
 .cover-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.22); color: #fff; font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 20px; letter-spacing: 0.8px; margin-bottom: 14px; }
-.cover-title { font-size: 34px; font-weight: 900; color: #fff; line-height: 1.2; margin-bottom: 10px; }
-.cover-sub { font-size: 13px; color: rgba(255,255,255,0.82); line-height: 1.6; margin-bottom: 18px; }
-.cover-meta { display: flex; gap: 10px; flex-wrap: wrap; }
+.cover-title { font-size: 36px; font-weight: 900; color: #fff; line-height: 1.2; margin-bottom: 10px; }
+.cover-sub { font-size: 13px; color: rgba(255,255,255,0.82); margin-bottom: 20px; line-height: 1.6; }
+.cover-meta { display: flex; gap: 8px; flex-wrap: wrap; }
 .cover-tag { background: rgba(255,255,255,0.18); color: #fff; font-size: 11px; padding: 3px 10px; border-radius: 20px; }
-.back-link { display: inline-flex; align-items: center; gap: 6px; position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.2); color: #fff; font-size: 11px; padding: 5px 12px; border-radius: 20px; text-decoration: none; z-index: 1; }
-.back-link:hover { background: rgba(255,255,255,0.3); }
+
+/* ── 平台汇总条 */
+.platform-bar { background: #fff; padding: 14px 28px; display: flex; gap: 24px; align-items: center; border-top: 3px solid #FF2442; }
+.pb-label { font-size: 11px; color: #aaa; font-weight: 600; letter-spacing: 0.5px; flex-shrink: 0; }
+.ps-item { display: flex; align-items: center; gap: 6px; }
+.ps-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.ps-name { font-size: 12px; color: #444; font-weight: 600; }
+.ps-count { font-size: 11px; color: #aaa; margin-left: 2px; }
+
+/* ── Key Highlights */
 .section { background: #fff; margin-top: 3px; padding: 24px 28px; }
-.section:last-of-type { border-radius: 0 0 20px 20px; }
-.platform-section { margin-bottom: 28px; }
-.platform-section:last-child { margin-bottom: 0; }
-.platform-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid #f5f5f5; }
-.ph-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
-.ph-dot-blue { background: #1565C0; }
-.ph-dot-orange { background: #FF6B00; }
-.ph-dot-teal { background: #007B65; }
-.ph-name { font-size: 17px; font-weight: 800; color: #111; }
-.ph-desc { font-size: 11px; color: #aaa; margin-left: auto; }
-.article-list { display: flex; flex-direction: column; gap: 8px; }
-.article-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 13px; border-radius: 10px; border: 1px solid #f2f2f2; background: #fafafa; }
-.article-item:hover { background: #f5f5f5; }
-.ai-num { font-size: 10px; font-weight: 700; color: #ccc; flex-shrink: 0; width: 16px; margin-top: 2px; text-align: right; }
-.ai-body { flex: 1; min-width: 0; }
-.ai-title { font-size: 13px; font-weight: 600; color: #222; line-height: 1.5; text-decoration: none; display: block; margin-bottom: 4px; }
-.ai-title:hover { color: #FF2442; }
-.ai-meta { display: flex; gap: 8px; align-items: center; }
-.ai-tag { font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
-.at-blue { background: #EBF1FF; color: #1565C0; }
-.at-orange { background: #FFF1E6; color: #E65100; }
-.at-teal { background: #E8FAF4; color: #007B65; }
-.ai-arrow { font-size: 12px; color: #ddd; flex-shrink: 0; align-self: center; }
-.empty-platform { font-size: 12px; color: #ccc; padding: 16px 0; text-align: center; }
+.section-title { font-size: 13px; font-weight: 800; color: #111; letter-spacing: 0.3px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.section-title::after { content: ''; flex: 1; height: 1px; background: #f0f0f0; }
+.hl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.hl-card { background: #fafafa; border: 1px solid #eee; border-radius: 12px; padding: 14px 16px; text-decoration: none; display: block; transition: box-shadow 0.15s; }
+.hl-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); border-color: #ddd; }
+.hl-platform { font-size: 10.5px; font-weight: 700; margin-bottom: 6px; letter-spacing: 0.3px; }
+.hl-title { font-size: 13px; font-weight: 600; color: #222; line-height: 1.5; margin-bottom: 8px; }
+.hl-meta { font-size: 10.5px; color: #bbb; }
+
+/* ── 分类区块 */
+.cat-section { margin-bottom: 24px; }
+.cat-section:last-child { margin-bottom: 0; }
+.cat-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding-left: 10px; border-left: 3px solid; }
+.cat-icon { font-size: 14px; }
+.cat-label { font-size: 13px; font-weight: 800; }
+.cat-count { font-size: 10px; color: #bbb; margin-left: auto; background: #f5f5f5; padding: 2px 8px; border-radius: 10px; }
+.art-list { display: flex; flex-direction: column; gap: 6px; }
+.art-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 13px; border-radius: 10px; border: 1px solid #f2f2f2; background: #fafafa; text-decoration: none; }
+.art-item:hover { background: #f5f5f5; border-color: #e8e8e8; }
+.art-num { font-size: 10px; font-weight: 700; flex-shrink: 0; width: 18px; margin-top: 2px; text-align: right; }
+.art-body { flex: 1; min-width: 0; }
+.art-title { font-size: 13px; font-weight: 600; color: #222; line-height: 1.5; margin-bottom: 5px; }
+.art-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.art-platform { font-size: 9.5px; font-weight: 700; padding: 1px 7px; border-radius: 4px; }
+.art-date { font-size: 10px; color: #bbb; }
+.art-arrow { font-size: 12px; color: #ddd; flex-shrink: 0; align-self: center; }
+
+/* ── 趋势总结 */
 .trends-section { background: #1a1a2e; margin-top: 3px; padding: 24px 28px; border-radius: 0 0 20px 20px; }
 .trends-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 16px; }
 .trend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.trend-card { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 14px 15px; display: flex; gap: 12px; align-items: flex-start; }
-.tc-icon { font-size: 22px; flex-shrink: 0; }
+.trend-card { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 14px 15px; display: flex; gap: 12px; }
+.tc-icon { font-size: 20px; flex-shrink: 0; }
 .tc-title { font-size: 12px; font-weight: 700; color: #fff; margin-bottom: 4px; }
-.tc-sub { font-size: 10.5px; color: rgba(255,255,255,0.5); line-height: 1.5; }
-.footer-note { text-align: center; padding: 14px 0 2px; font-size: 10px; color: rgba(255,255,255,0.25); }
+.tc-sub { font-size: 10.5px; color: rgba(255,255,255,0.45); line-height: 1.5; }
+.footer-note { text-align: center; padding: 14px 0 2px; font-size: 10px; color: rgba(255,255,255,0.2); }
 </style>
 </head>
 <body>
 <div class="page">
+
+  <!-- 封面 -->
   <div class="cover">
     <a class="back-link" href="../index.html">← 返回目录</a>
     <div class="cover-badge">📡 互联网营销平台动态</div>
     <div class="cover-title">本周营销平台<br>重点动态汇总</div>
-    <div class="cover-sub">覆盖巨量引擎、阿里妈妈、腾讯广告三大平台<br>共收录 ${totalCount} 篇文章，全部含原文链接</div>
+    <div class="cover-sub">覆盖巨量引擎、阿里妈妈、腾讯广告三大平台<br>共收录 ${totalCount} 篇文章，按主题分类，全部含原文链接</div>
     <div class="cover-meta">
       <span class="cover-tag">📅 ${dateRange}</span>
       <span class="cover-tag">🤖 AI 自动抓取整理</span>
@@ -228,32 +308,38 @@ body { background: #f2f2f2; font-family: 'PingFang SC', 'Microsoft YaHei', Arial
     </div>
   </div>
 
-  <div class="section">
-    ${sectionsHtml}
+  <!-- 平台汇总条 -->
+  <div class="platform-bar">
+    <div class="pb-label">本周来源</div>
+    ${platformSummaryHtml}
   </div>
 
+  <!-- Key Highlights -->
+  <div class="section">
+    <div class="section-title">⭐ Key Highlights</div>
+    <div class="hl-grid">
+      ${highlightsHtml}
+    </div>
+  </div>
+
+  <!-- 分类文章 -->
+  <div class="section" style="margin-top:3px;">
+    <div class="section-title">📂 按主题分类</div>
+    ${catSectionsHtml}
+  </div>
+
+  <!-- 趋势总结 -->
   <div class="trends-section">
-    <div class="trends-title">🔑 本周关键趋势总结</div>
+    <div class="trends-title">🔑 本周关键趋势</div>
     <div class="trend-grid">
-      <div class="trend-card">
-        <div class="tc-icon">🤖</div>
-        <div><div class="tc-title">AI重构营销全链路</div><div class="tc-sub">多平台加速 AI 能力落地，从创意到投放全面智能化</div></div>
-      </div>
-      <div class="trend-card">
-        <div class="tc-icon">🎬</div>
-        <div><div class="tc-title">内容价值化提速</div><div class="tc-sub">短剧、视频号、公众号内容商业化路径持续完善</div></div>
-      </div>
-      <div class="trend-card">
-        <div class="tc-icon">🌸</div>
-        <div><div class="tc-title">节点营销集中爆发</div><div class="tc-sub">各平台围绕春日节点推出专项 IP 与行业指南</div></div>
-      </div>
-      <div class="trend-card">
-        <div class="tc-icon">🏅</div>
-        <div><div class="tc-title">生态伙伴认证常态化</div><div class="tc-sub">平台通过认证体系强化服务商与代理商生态建设</div></div>
-      </div>
+      <div class="trend-card"><div class="tc-icon">🤖</div><div><div class="tc-title">AI 重构营销全链路</div><div class="tc-sub">多平台加速 AI 能力落地，从创意到投放全面智能化</div></div></div>
+      <div class="trend-card"><div class="tc-icon">🎬</div><div><div class="tc-title">内容价值化提速</div><div class="tc-sub">短剧、视频号、公众号内容商业化路径持续完善</div></div></div>
+      <div class="trend-card"><div class="tc-icon">🌸</div><div><div class="tc-title">节点营销集中爆发</div><div class="tc-sub">各平台围绕季节节点推出专项 IP 与行业指南</div></div></div>
+      <div class="trend-card"><div class="tc-icon">🏅</div><div><div class="tc-title">生态认证常态化</div><div class="tc-sub">平台强化服务商认证体系，推动渠道生态建设</div></div></div>
     </div>
     <div class="footer-note">由 OpenClaw AI 自动生成 · ${dateRange} · ${weekLabel}</div>
   </div>
+
 </div>
 </body>
 </html>`;
@@ -263,7 +349,6 @@ body { background: #f2f2f2; font-family: 'PingFang SC', 'Microsoft YaHei', Arial
 function updateIndex(weekLabel, dateRange, weekFile, highlights) {
   const indexPath = path.join(__dirname, '../index.html');
   let html = fs.readFileSync(indexPath, 'utf-8');
-
   const newCard = `
     <a class="week-card latest" href="weeks/${weekFile}">
       <div class="wc-badge">最新</div>
@@ -276,14 +361,9 @@ function updateIndex(weekLabel, dateRange, weekFile, highlights) {
       </div>
       <div class="wc-arrow">›</div>
     </a>`;
-
-  // 把旧的 latest 改成普通卡片
   html = html.replace(/class="wc-badge">最新<\/div>/g, 'class="wc-badge gray">已归档</div>');
   html = html.replace(/class="week-card latest"/g, 'class="week-card"');
-
-  // 插入新卡片到列表开头
   html = html.replace('<div class="week-list">', '<div class="week-list">' + newCard);
-
   fs.writeFileSync(indexPath, html, 'utf-8');
   console.log('✅ index.html 已更新');
 }
@@ -300,9 +380,10 @@ async function main() {
 
   console.log(`📅 生成 ${weekLabel} (${dateRange})`);
 
-  // 拉 RSS
   const platforms = [];
+  const allArticles = [];
   let totalCount = 0;
+
   for (const feed of FEEDS) {
     console.log(`  拉取 ${feed.name}...`);
     try {
@@ -311,6 +392,7 @@ async function main() {
       const entries = filterThisWeek(all, mon, sun);
       console.log(`    共 ${entries.length} 篇本周文章`);
       platforms.push({ feed, entries });
+      entries.forEach(entry => allArticles.push({ entry, feed }));
       totalCount += entries.length;
     } catch (e) {
       console.error(`    ❌ 失败: ${e.message}`);
@@ -323,30 +405,36 @@ async function main() {
     return;
   }
 
-  // 生成 HTML
-  const html = buildPage({ weekLabel, dateRange, platforms, totalCount });
-  const outPath = path.join(__dirname, '../weeks', weekFile);
-  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  const html = buildPage({ weekLabel, dateRange, platforms, totalCount, allArticles });
+  const outDir = path.join(__dirname, '../weeks');
+  fs.mkdirSync(outDir, { recursive: true });
+  const outPath = path.join(outDir, weekFile);
+
+  // 覆盖或新建
   fs.writeFileSync(outPath, html, 'utf-8');
   console.log(`✅ 生成 weeks/${weekFile}`);
 
-  // 提取 highlights（取各平台第一篇标题关键词）
   const highlights = platforms
     .filter(p => p.entries.length > 0)
     .flatMap(p => p.entries.slice(0, 2))
     .slice(0, 4)
-    .map(e => e.title.slice(0, 14) + '...');
+    .map(e => e.title.slice(0, 12) + '...');
 
-  // 更新 index
   updateIndex(weekLabel, dateRange, weekFile, highlights);
 
   // Git push
   const repoDir = path.join(__dirname, '..');
-  const token = process.env.GITHUB_TOKEN || execSync('gh auth token').toString().trim();
-  execSync(`cd "${repoDir}" && git config user.email "bot@openclaw.ai" && git config user.name "OpenClaw Bot"`);
-  execSync(`cd "${repoDir}" && git remote set-url origin https://${token}@github.com/jrchuckie/marketing-weekly.git`);
-  execSync(`cd "${repoDir}" && git add -A && git commit -m "weekly: ${weekLabel} (${dateRange})" && git push origin main`, { stdio: 'inherit' });
-  console.log(`🚀 已推送到 GitHub: https://jrchuckie.github.io/marketing-weekly/weeks/${weekFile}`);
+  try {
+    const token = execSync('gh auth token 2>/dev/null || echo ""').toString().trim();
+    if (token) {
+      execSync(`cd "${repoDir}" && git config user.email "bot@openclaw.ai" && git config user.name "OpenClaw Bot"`);
+      execSync(`cd "${repoDir}" && git remote set-url origin https://${token}@github.com/jrchuckie/marketing-weekly.git`);
+    }
+    execSync(`cd "${repoDir}" && git add -A && git commit -m "weekly: ${weekLabel} (${dateRange})" && git push origin main`, { stdio: 'inherit' });
+    console.log(`🚀 已推送到 GitHub: https://jrchuckie.github.io/marketing-weekly/weeks/${weekFile}`);
+  } catch(e) {
+    console.error('⚠️  Git push 失败:', e.message);
+  }
 }
 
 main().catch(e => { console.error(e); process.exit(1); });
